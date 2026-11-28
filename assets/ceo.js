@@ -9,9 +9,25 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
+  var framedFigure = function (o) {
+    var ratio = o.ratio || 'r11';
+    var open = o.href ? '<a class="ph ' + ratio + '" href="' + esc(o.href) + '">' : '<div class="ph ' + ratio + '">';
+    var close = o.href ? '</a>' : '</div>';
+    var lazy = o.lazy === false ? '' : ' loading="lazy"';
+    var cap = o.caption ? '<figcaption>' + o.caption + '</figcaption>' : '';
+    return '<figure' + (o.cls ? ' class="' + esc(o.cls) + '"' : '') + '><div class="framed">' + open
+      + '<img src="' + esc(o.src) + '" alt="' + esc(o.alt == null ? '' : o.alt) + '" width="' + o.w + '" height="' + o.h + '"' + lazy + '>'
+      + close + '</div>' + cap + '</figure>';
+  };
   var ARROW = '<span class="arrow">→</span>';
   var numSpan = function (n) { return '<span class="num">' + esc(n) + '</span>'; };
   var batchOf = function (year, batch) { return (year ? numSpan(year) + ' ' : '') + esc(batch); };
+  var sectionTitle = function (title, label, raw, id) {
+    var t = raw ? title : esc(title);
+    var l = label ? '<p class="section-title-label">' + (raw ? label : esc(label)) + '</p>' : '';
+    var a = id ? ' id="' + esc(id) + '"' : '';
+    return '<div class="section-title">' + l + '<h2' + a + ' class="section-title-text hv"><span class="section-title-word">' + t + '</span><span class="section-title-seal" aria-hidden="true"></span></h2></div>';
+  };
 
   /* ---------- 滚动淡入 ---------- */
   (function () {
@@ -275,14 +291,18 @@
       if (!current) { panel.innerHTML = '<p class="panel-hint">点一个方块，看这个省份的非遗美食。</p>'; return; }
       var list = itemsOf(current), short = (PROVS[current] || {}).s || current;
       var group = document.querySelector('.ms-group[data-prov="' + current + '"]');
-      var h = '<div class="panel-head"><div><p class="panel-eyebrow">风味落点 · ' + esc(short) + '</p><h2>' + esc(current) + '</h2></div><p>' + (list.length ? numSpan(list.length) + ' 子项' : '') + '</p>' +
+      var h = '<div class="panel-head">' + sectionTitle(esc(current), '风味落点 · ' + esc(short), true) + '<p>' + (list.length ? numSpan(list.length) + ' 子项' : '') + '</p>' +
         (group && list.length ? '<a href="#' + group.id + '">看完整清单 ↓</a>' : '') + '</div>';
       if (!list.length) { panel.innerHTML = h + '<p class="panel-empty">当前筛选下暂未收录；可切换到“全部风味”继续探索。</p>'; return; }
       var picks = list.slice(0, 3);
       panel.innerHTML = h + '<ul class="map-food-cards">' + picks.map(function (x) {
-        var photo = x.p ? '<img src="' + esc(x.p) + '" alt="' + esc(x.n) + '" width="480" height="480" loading="lazy">' : (x.g ? '<img src="' + esc(x.g[0]) + '" alt="' + esc(x.g[1]) + '" width="240" height="180" loading="lazy">' : '<span>暂无配图</span>');
+        var photo = x.p
+          ? framedFigure({ src: x.p, alt: x.n, w: 480, h: 480 })
+          : (x.g
+            ? framedFigure({ src: x.g[0], alt: x.g[1], w: 240, h: 180 })
+            : '<span>暂无配图</span>');
         var isCompared = compared.indexOf(String(x.id)) >= 0;
-        return '<li><div class="map-food-img ph r11">' + photo + '</div><div><p class="map-food-type">' + esc(x.f) + '</p><h3>' + esc(x.n) + '</h3><p class="r">' + esc(x.r) + '</p><p class="map-card-actions"><button type="button" class="food-detail" data-food-id="' + esc(x.id) + '">查看详情</button><button type="button" class="food-favorite" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isFavorite(x.id) ? 'true' : 'false') + '">' + (isFavorite(x.id) ? '已收藏' : '收藏') + '</button><button type="button" class="food-compare" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isCompared ? 'true' : 'false') + '">对比</button></p><a class="src" href="' + esc(x.u) + '" target="_blank" rel="noopener">官方资料 ' + ARROW + '</a></div></li>';
+        return '<li><div class="map-food-img">' + photo + '</div><div><p class="map-food-type">' + esc(x.f) + '</p><h3>' + esc(x.n) + '</h3><p class="r">' + esc(x.r) + '</p><p class="map-card-actions"><button type="button" class="food-detail" data-food-id="' + esc(x.id) + '">查看详情</button><button type="button" class="food-favorite" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isFavorite(x.id) ? 'true' : 'false') + '">' + (isFavorite(x.id) ? '已收藏' : '收藏') + '</button><button type="button" class="food-compare" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isCompared ? 'true' : 'false') + '">对比</button></p><a class="src" href="' + esc(x.u) + '" target="_blank" rel="noopener">官方资料 ' + ARROW + '</a></div></li>';
       }).join('') + '</ul>' + (list.length > picks.length ? '<p class="panel-more">本省还有 ' + numSpan(list.length - picks.length) + ' 项，可在完整清单中继续浏览。</p>' : '');
       void short;
     };
@@ -350,14 +370,14 @@
       if (favoritesDialog && favoritesDialog.open) renderFavorites();
     };
     var imageFor = function (x) {
-      if (x.p) return '<figure><div class="ph r11"><img src="' + esc(x.p) + '" alt="' + esc(x.n) + '" width="480" height="480"></div></figure>';
-      if (x.g) return '<figure><div class="ph r43"><img src="' + esc(x.g[0]) + '" alt="' + esc(x.g[1]) + '" width="480" height="360"></div><figcaption>' + esc(x.g[2]) + '</figcaption></figure>';
+      if (x.p) return framedFigure({ src: x.p, alt: x.n, w: 480, h: 480, lazy: false });
+      if (x.g) return framedFigure({ src: x.g[0], alt: x.g[1], w: 480, h: 360, ratio: 'r43', lazy: false, caption: esc(x.g[2]) });
       return '<div class="food-dialog-no-image">暂无配图</div>';
     };
     var showDetails = function (id) {
       var x = byId[String(id)];
       if (!x || !detailDialog || !detailBody) return;
-      detailBody.innerHTML = '<p class="food-dialog-eyebrow">非遗美食档案 · ' + esc(x.f) + '</p><h2 id="food-dialog-title">' + esc(x.n) + '</h2>' +
+      detailBody.innerHTML = sectionTitle(esc(x.n), '非遗美食档案 · ' + esc(x.f), true, 'food-dialog-title') +
         '<div class="food-dialog-grid">' + imageFor(x) + '<div><dl class="food-dialog-info"><div><dt>申报地区</dt><dd>' + esc(x.r) + '</dd></div><div><dt>名录门类</dt><dd>' + esc(x.c) + '</dd></div><div><dt>入选批次</dt><dd>' + esc(x.b) + (x.y ? ' · ' + esc(x.y) + '年' : '') + '</dd></div><div><dt>项目类型</dt><dd>' + (x.e ? '扩展项目' : '新增项目') + '</dd></div></dl>' +
         '<div class="food-dialog-actions"><button type="button" class="food-favorite" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isFavorite(x.id) ? 'true' : 'false') + '">' + (isFavorite(x.id) ? '已收藏' : '收藏') + '</button><a href="' + esc(x.u) + '" target="_blank" rel="noopener">查看官方资料 ' + ARROW + '</a></div></div></div>';
       if (typeof detailDialog.showModal === 'function') detailDialog.showModal(); else detailDialog.setAttribute('open', 'open');
@@ -372,7 +392,7 @@
       if (compared.length < 2 || !compareBody) return;
       var picks = compared.map(function (id) { return byId[id]; }).filter(Boolean);
       var rows = [['地区', 'p0'], ['申报地区', 'r'], ['风味', 'f'], ['官方门类', 'c'], ['入选批次', 'b']];
-      compareBody.innerHTML = '<p class="food-dialog-eyebrow">并排阅读</p><h2 id="compare-dialog-title">两项美食的档案对比</h2><div class="compare-table"><div class="compare-head"><span></span>' + picks.map(function (x) { return '<strong>' + esc(x.n) + '</strong>'; }).join('') + '</div>' + rows.map(function (row) { return '<div><b>' + row[0] + '</b>' + picks.map(function (x) { return '<span>' + esc(x[row[1]]) + '</span>'; }).join('') + '</div>'; }).join('') + '</div>';
+      compareBody.innerHTML = sectionTitle('两项美食的档案对比', '并排阅读', false, 'compare-dialog-title') + '<div class="compare-table"><div class="compare-head"><span></span>' + picks.map(function (x) { return '<strong>' + esc(x.n) + '</strong>'; }).join('') + '</div>' + rows.map(function (row) { return '<div><b>' + row[0] + '</b>' + picks.map(function (x) { return '<span>' + esc(x[row[1]]) + '</span>'; }).join('') + '</div>'; }).join('') + '</div>';
       if (typeof compareDialog.showModal === 'function') compareDialog.showModal(); else compareDialog.setAttribute('open', 'open');
     };
     var toggleCompare = function (id) {
@@ -385,7 +405,7 @@
     var renderFavorites = function () {
       if (!favoritesBody) return;
       var picks = allItems.filter(function (x) { return isFavorite(x.id); });
-      favoritesBody.innerHTML = '<p class="food-dialog-eyebrow">浏览器本地保存</p><h2 id="favorites-dialog-title">我的收藏</h2>' +
+      favoritesBody.innerHTML = sectionTitle('我的收藏', '浏览器本地保存', false, 'favorites-dialog-title') +
         (picks.length ? '<ul class="favorites-list">' + picks.map(function (x) { return '<li><div><h3>' + esc(x.n) + '</h3><p>' + esc(x.p0) + ' · ' + esc(x.r) + ' · ' + esc(x.f) + '</p></div><div><button type="button" class="food-detail" data-food-id="' + esc(x.id) + '">详情</button><button type="button" class="food-favorite" data-food-id="' + esc(x.id) + '" aria-pressed="true">已收藏</button></div></li>'; }).join('') + '</ul>' : '<p class="favorites-empty">还没有收藏。看到感兴趣的项目，点“收藏”就会保存在这台设备上。</p>');
       syncFavoriteButtons();
     };
@@ -499,7 +519,9 @@
         return '<li>' + (e[0] !== p.t ? '<b>' + esc(e[0]) + '</b>' : '') + '<span class="r">' + esc(e[1]) + '</span><span class="m">' + batchOf(e[3], e[4]) + ' · ' + (e[5] ? '扩展项目' : '新增项目') + '</span>' +
           '<a class="src" href="' + esc(e[6]) + '" target="_blank" rel="noopener" aria-label="' + esc(e[0] + '（' + e[1] + '）在中国非物质文化遗产网的页面') + '">官方页 ' + ARROW + '</a></li>';
       }).join('');
-      var fig = p.g ? '<figure class="pj-fig"><div class="ph r11"><img src="../' + esc(p.g[0]) + '" alt="' + esc(p.t) + ' ' + esc(p.g[1]) + '" width="480" height="480" loading="lazy"></div></figure>' : '<div class="pj-empty" aria-hidden="true"><span>' + esc(p.n) + '</span></div>';
+      var fig = p.g
+        ? framedFigure({ src: '../' + p.g[0], alt: p.t + ' ' + p.g[1], w: 480, h: 480, cls: 'pj-fig' })
+        : '<div class="pj-empty" aria-hidden="true"><span>' + esc(p.n) + '</span></div>';
       return '<li class="pj"><article class="pj-card">' + fig + '<div class="pj-b"><div class="pj-top"><span class="pj-num">' + esc(p.n) + '</span><span class="pj-count">' + numSpan(entries.length) + ' 项子项目</span></div><h3>' + esc(p.t) + '</h3><p class="pj-places">' + esc(placeText) + '</p><details class="pj-detail"><summary>展开档案明细<span>' + numSpan(entries.length) + ' 条</span></summary><ul class="pj-subs">' + subHtml + '</ul></details></div></article></li>';
     };
     var reset = function () {
@@ -564,7 +586,7 @@
       out.innerHTML = GROUPS.map(function (g) {
         var list = hits.filter(function (x) { return x.k === g; });
         if (!list.length) return '';
-        return '<h2>' + g + '<small>' + list.length + ' 条</small></h2>' +
+        return sectionTitle(esc(g) + '<small class="num">' + list.length + ' 条</small>', '', true) +
           list.slice(0, MAX).map(function (x) {
             return '<a class="rrow" href="' + esc(x.h) + '"><span class="num">' + esc(x.no) + '</span><span class="t">' + mark(x.t, low) + '</span><span class="m">' + mark(x.m, low) + '</span></a>';
           }).join('') + (list.length > MAX ? '<p class="more-n">只列出前 ' + MAX + ' 条，再多打几个字可以缩小范围。</p>' : '');
