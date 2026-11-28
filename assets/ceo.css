@@ -1397,3 +1397,6 @@ body[data-page="home"] .home-hubs a:hover p, body[data-page="home"] .home-hubs a
   .hall { grid-template-columns: minmax(0, 1fr) 134px; }
   .map-food-cards li { grid-template-columns: 126px minmax(0, 1fr); padding: 0; }
 }
+@media (max-width: 767px) {
+  .band.paper > .wrap, body[data-page="home"] .home-hubs-band > .wrap { width: calc(100% - 40px); margin: 0 auto; }
+}
