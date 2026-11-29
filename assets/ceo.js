@@ -40,6 +40,17 @@
     for (var j = 0; j < els.length; j++) io.observe(els[j]);
   })();
 
+  (function () {
+    var cards = document.querySelectorAll('.home-hub-reveal');
+    if (!cards.length) return;
+    for (var i = 0; i < cards.length; i++) cards[i].style.transitionDelay = (i * 80) + 'ms';
+    if (!('IntersectionObserver' in window)) { for (var j = 0; j < cards.length; j++) cards[j].classList.add('in'); return; }
+    var io = new IntersectionObserver(function (list) {
+      list.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+    for (var k = 0; k < cards.length; k++) io.observe(cards[k]);
+  })();
+
   /* ---------- 专题页：滚动时标明当前阅读场景 ---------- */
   (function () {
     var nav = document.querySelector('.topic-jump');
