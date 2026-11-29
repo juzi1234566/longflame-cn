@@ -47,43 +47,16 @@
   })();
 
   (function () {
-    var hero = document.querySelector('.hero');
-    if (!hero) return;
-    var bg = hero.querySelector('.hero-bg');
-    var copy = hero.querySelector('.hero-copy');
-    var more = hero.querySelector('.hero-more');
-    var ticking = false;
-    var setScroll = function () {
-      var h = hero.offsetHeight || 1;
-      var p = Math.max(0, Math.min(1, (window.pageYOffset || document.documentElement.scrollTop || 0) / h));
-      var y = -60 * p;
-      if (copy) { copy.style.opacity = String(1 - p); copy.style.transform = 'translateY(' + y + 'px)'; }
-      if (more) { more.style.opacity = String(1 - p); more.style.transform = 'translateY(' + y + 'px)'; }
-      if (bg) bg.style.setProperty('--hero-scroll-y', (28 * p) + 'px');
-      ticking = false;
+    if (!document.querySelector('.hero')) return;
+    var root = document.documentElement;
+    var done = function () {
+      root.classList.add('hero-ink-done');
+      try { sessionStorage.setItem('heroInk', '1'); } catch (e) {}
     };
-    var onScroll = function () {
-      if (!ticking) { ticking = true; window.requestAnimationFrame(setScroll); }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    setScroll();
-    if (copy) {
-      var reveal = function () { hero.classList.add('hero-ready'); };
-      if (window.requestAnimationFrame) window.requestAnimationFrame(function () { window.requestAnimationFrame(reveal); }); else window.setTimeout(reveal, 20);
-    }
-    if (bg && window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) {
-      hero.addEventListener('pointermove', function (event) {
-        var box = hero.getBoundingClientRect();
-        var x = Math.max(-10, Math.min(10, ((event.clientX - box.left) / box.width - .5) * -20));
-        var y = Math.max(-10, Math.min(10, ((event.clientY - box.top) / box.height - .5) * -20));
-        bg.style.setProperty('--hero-x', x.toFixed(1) + 'px');
-        bg.style.setProperty('--hero-y', y.toFixed(1) + 'px');
-      });
-      hero.addEventListener('pointerleave', function () {
-        bg.style.setProperty('--hero-x', '0px');
-        bg.style.setProperty('--hero-y', '0px');
-      });
-    }
+    var seen = false;
+    try { seen = sessionStorage.getItem('heroInk') === '1'; } catch (e) {}
+    if (seen || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { done(); return; }
+    window.setTimeout(done, 2200);
   })();
 
   (function () {
@@ -288,9 +261,9 @@
     render();
   })();
 
-  /* ---------- 手机菜单：按 Esc 或点别处收起 ---------- */
+  /* ---------- 栏目菜单：按 Esc 或点别处收起 ---------- */
   (function () {
-    var m = document.querySelector('.nav-m');
+    var m = document.querySelector('.nav-drawer');
     if (!m) return;
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); }
