@@ -74,9 +74,10 @@ figcaption, .cap { font-size: 11px; line-height: 1.7; color: var(--ink-2); margi
 .r169 { aspect-ratio: 16 / 9; } .r32 { aspect-ratio: 3 / 2; } .r43 { aspect-ratio: 4 / 3; } .r21 { aspect-ratio: 2 / 1; } .r11 { aspect-ratio: 1 / 1; }
 
 .framed { display: block; width: 100%; box-sizing: border-box; padding: 14px; border: 1px solid #C9BCA3; border-radius: 2px; background: transparent; box-shadow: none; }
-.framed > .ph.ph { display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 3; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .9); border-radius: 1px; overflow: hidden; background: var(--mi-2); }
+.framed > .ph.ph { display: block; width: 100%; height: 240px; min-height: 240px; aspect-ratio: auto; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .9); border-radius: 1px; overflow: hidden; background: var(--mi-2); }
 .framed > .ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 768px) { .framed { padding: 8px; } }
+.ph:has(img[loading="lazy"]) { min-height: 180px; }
+@media (max-width: 768px) { .framed { padding: 8px; } .framed > .ph.ph { height: 180px; min-height: 180px; } }
 
 /* 滚动淡入：只在有 JS 时生效；系统设了“减少动态效果”就不动 */
 .js .rv { opacity: 0; transform: translateY(16px); transition: opacity .9s ease, transform .9s ease; }

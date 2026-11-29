@@ -381,8 +381,8 @@
       if (favoritesDialog && favoritesDialog.open) renderFavorites();
     };
     var imageFor = function (x) {
-      if (x.p) return framedFigure({ src: x.p, alt: x.n, w: 480, h: 480, lazy: false });
-      if (x.g) return framedFigure({ src: x.g[0], alt: x.g[1], w: 480, h: 360, ratio: 'r43', lazy: false, caption: esc(x.g[2]) });
+      if (x.p) return framedFigure({ src: x.p, alt: x.n, w: 480, h: 480 });
+      if (x.g) return framedFigure({ src: x.g[0], alt: x.g[1], w: 480, h: 360, ratio: 'r43', caption: esc(x.g[2]) });
       return '<div class="food-dialog-no-image">暂无配图</div>';
     };
     var showDetails = function (id) {
