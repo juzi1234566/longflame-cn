@@ -19,6 +19,12 @@
       + '<img src="' + esc(o.src) + '" alt="' + esc(o.alt == null ? '' : o.alt) + '" width="' + o.w + '" height="' + o.h + '"' + lazy + '>'
       + close + '</div>' + cap + '</figure>';
   };
+  var cardFigure = function (x, eager) {
+    if (!x.t || !x.tj) return '<span>暂无配图</span>';
+    var attrs = ' decoding="async"' + (eager ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"');
+    return '<div class="card-media"><picture><source srcset="' + esc(x.t) + '" type="image/webp"><img src="' + esc(x.tj)
+      + '" alt="' + esc(x.n) + '" width="800" height="600"' + attrs + '></picture></div>';
+  };
   var ARROW = '<span class="arrow">→</span>';
   var numSpan = function (n) { return '<span class="num">' + esc(n) + '</span>'; };
   var batchOf = function (year, batch) { return (year ? numSpan(year) + ' ' : '') + esc(batch); };
@@ -38,6 +44,46 @@
       list.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
     for (var j = 0; j < els.length; j++) io.observe(els[j]);
+  })();
+
+  (function () {
+    var hero = document.querySelector('.hero');
+    if (!hero) return;
+    var bg = hero.querySelector('.hero-bg');
+    var copy = hero.querySelector('.hero-copy');
+    var more = hero.querySelector('.hero-more');
+    var ticking = false;
+    var setScroll = function () {
+      var h = hero.offsetHeight || 1;
+      var p = Math.max(0, Math.min(1, (window.pageYOffset || document.documentElement.scrollTop || 0) / h));
+      var y = -60 * p;
+      if (copy) { copy.style.opacity = String(1 - p); copy.style.transform = 'translateY(' + y + 'px)'; }
+      if (more) { more.style.opacity = String(1 - p); more.style.transform = 'translateY(' + y + 'px)'; }
+      if (bg) bg.style.setProperty('--hero-scroll-y', (28 * p) + 'px');
+      ticking = false;
+    };
+    var onScroll = function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(setScroll); }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    setScroll();
+    if (copy) {
+      var reveal = function () { hero.classList.add('hero-ready'); };
+      if (window.requestAnimationFrame) window.requestAnimationFrame(function () { window.requestAnimationFrame(reveal); }); else window.setTimeout(reveal, 20);
+    }
+    if (bg && window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) {
+      hero.addEventListener('pointermove', function (event) {
+        var box = hero.getBoundingClientRect();
+        var x = Math.max(-10, Math.min(10, ((event.clientX - box.left) / box.width - .5) * -20));
+        var y = Math.max(-10, Math.min(10, ((event.clientY - box.top) / box.height - .5) * -20));
+        bg.style.setProperty('--hero-x', x.toFixed(1) + 'px');
+        bg.style.setProperty('--hero-y', y.toFixed(1) + 'px');
+      });
+      hero.addEventListener('pointerleave', function () {
+        bg.style.setProperty('--hero-x', '0px');
+        bg.style.setProperty('--hero-y', '0px');
+      });
+    }
   })();
 
   (function () {
@@ -306,14 +352,14 @@
         (group && list.length ? '<a href="#' + group.id + '">看完整清单 ↓</a>' : '') + '</div>';
       if (!list.length) { panel.innerHTML = h + '<p class="panel-empty">当前筛选下暂未收录；可切换到“全部风味”继续探索。</p>'; return; }
       var picks = list.slice(0, 3);
-      panel.innerHTML = h + '<ul class="map-food-cards">' + picks.map(function (x) {
+      panel.innerHTML = h + '<ul class="map-food-cards">' + picks.map(function (x, i) {
         var photo = x.p
-          ? framedFigure({ src: x.p, alt: x.n, w: 480, h: 480 })
+          ? cardFigure(x, i < 2)
           : (x.g
             ? framedFigure({ src: x.g[0], alt: x.g[1], w: 240, h: 180 })
             : '<span>暂无配图</span>');
         var isCompared = compared.indexOf(String(x.id)) >= 0;
-        return '<li><div class="map-food-img">' + photo + '</div><div><p class="map-food-type">' + esc(x.f) + '</p><h3>' + esc(x.n) + '</h3><p class="r">' + esc(x.r) + '</p><p class="map-card-actions"><button type="button" class="food-detail" data-food-id="' + esc(x.id) + '">查看详情</button><button type="button" class="food-favorite" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isFavorite(x.id) ? 'true' : 'false') + '">' + (isFavorite(x.id) ? '已收藏' : '收藏') + '</button><button type="button" class="food-compare" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isCompared ? 'true' : 'false') + '">对比</button></p><a class="src" href="' + esc(x.u) + '" target="_blank" rel="noopener">官方资料 ' + ARROW + '</a></div></li>';
+        return '<li class="card">' + photo + '<div class="card-body"><p class="map-food-type">' + esc(x.f) + '</p><h3>' + esc(x.n) + '</h3><p class="r">' + esc(x.r) + '</p><p class="map-card-actions"><button type="button" class="food-detail" data-food-id="' + esc(x.id) + '">查看详情</button><button type="button" class="food-favorite" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isFavorite(x.id) ? 'true' : 'false') + '">' + (isFavorite(x.id) ? '已收藏' : '收藏') + '</button><button type="button" class="food-compare" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isCompared ? 'true' : 'false') + '">对比</button></p><a class="src" href="' + esc(x.u) + '" target="_blank" rel="noopener">官方资料 ' + ARROW + '</a></div></li>';
       }).join('') + '</ul>' + (list.length > picks.length ? '<p class="panel-more">本省还有 ' + numSpan(list.length - picks.length) + ' 项，可在完整清单中继续浏览。</p>' : '');
       void short;
     };
