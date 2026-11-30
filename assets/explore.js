@@ -7,6 +7,11 @@
   const SCROLL = 'explore.scroll';
   const HINT = 'explore.hint';
   const chapters = data.chapters;
+  const POSITION_LABELS = ['01 · 水的来处', '02 · 稻的一生', '03 · 石的用处', '04 · 纸上的记'];
+  const RELATION = '这一环的用途：水是引水的起点，稻是水养出来的作物，石是把水留住的工程，卷是记下这一切的纸';
+  const AUDIO = { water: 'assets/audio/water.wav', wind: 'assets/audio/field.wav', fire: 'assets/audio/fire.wav' };
+  const QR_PATH = 'assets/explore/qr-ch01.png';
+  const ASSET_V = window.EXPLORE_ASSET_V ? '?v=' + window.EXPLORE_ASSET_V : '';
   const el = {
     stage: document.getElementById('explore-stage'),
     scene: document.getElementById('explore-scene'),
@@ -24,6 +29,8 @@
     mapCards: document.getElementById('explore-map-cards'),
     mapTitle: document.getElementById('explore-map-title'),
     mapLine: document.getElementById('explore-map-line'),
+    mapLinks: document.getElementById('explore-map-links'),
+    mapLink: document.getElementById('explore-map-link'),
     mapDate: document.getElementById('explore-map-date'),
     mapSave: document.getElementById('explore-map-save'),
     mapTopic: document.getElementById('explore-map-topic'),
@@ -53,7 +60,7 @@
   let hintTimer = null;
 
   function load() {
-    const empty = { lit: [], read: [], doubts: [], sound: false, chapter: chapters[0].id };
+    const empty = { lit: [], read: [], doubts: [], sound: false, chapter: chapters[0].id, completed: {} };
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (!saved || typeof saved !== 'object') return empty;
@@ -62,7 +69,8 @@
         read: Array.isArray(saved.read) ? saved.read : [],
         doubts: Array.isArray(saved.doubts) ? saved.doubts : [],
         sound: saved.sound === true,
-        chapter: typeof saved.chapter === 'string' ? saved.chapter : chapters[0].id
+        chapter: typeof saved.chapter === 'string' ? saved.chapter : chapters[0].id,
+        completed: saved.completed && typeof saved.completed === 'object' ? saved.completed : {}
       };
     } catch (error) {
       return empty;
@@ -71,6 +79,60 @@
 
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (error) {}
+  }
+
+  function assetUrl(path) {
+    return path + ASSET_V;
+  }
+
+  function positionParts(index) {
+    const label = POSITION_LABELS[index] || String(index + 1).padStart(2, '0') + ' · ' + (chapter.points[index] && chapter.points[index].name ? chapter.points[index].name : '碎片');
+    const parts = label.split(' · ');
+    return { number: parts[0], label: parts[1] || label, full: label };
+  }
+
+  function formatDate(value) {
+    const date = value ? new Date(value) : new Date();
+    if (Number.isNaN(date.getTime())) date.setTime(Date.now());
+    return date.getFullYear() + '年' + (date.getMonth() + 1) + '月' + date.getDate() + '日';
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve) => {
+      if (!src) { resolve(null); return; }
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => resolve(null);
+      image.src = src;
+    });
+  }
+
+  function wrapText(context, text, maxWidth) {
+    const lines = [];
+    let line = '';
+    String(text || '').split('').forEach((character) => {
+      const test = line + character;
+      if (line && context.measureText(test).width > maxWidth) {
+        lines.push(line);
+        line = character;
+      } else {
+        line = test;
+      }
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawCover(context, image, x, y, width, height) {
+    if (!image) {
+      context.fillStyle = '#C9BCA3';
+      context.fillRect(x, y, width, height);
+      return;
+    }
+    const scale = Math.max(width / image.width, height / image.height);
+    const w = image.width * scale;
+    const h = image.height * scale;
+    context.drawImage(image, x + (width - w) / 2, y + (height - h) / 2, w, h);
   }
 
   function getChapter(id) {
@@ -140,13 +202,20 @@
 
   function renderSeals() {
     el.seals.innerHTML = '';
-    chapter.points.forEach((point) => {
+    chapter.points.forEach((point, index) => {
+      const wrap = document.createElement('span');
+      wrap.className = 'explore-seal';
       const seal = document.createElement('button');
       seal.type = 'button';
       seal.className = 'explore-seal-slot' + (isLit(chapter, point) ? ' filled' : '');
       seal.textContent = isLit(chapter, point) ? point.glyph : '';
       seal.setAttribute('aria-label', isLit(chapter, point) ? point.name + '印记已获得' : point.name + '印记未获得');
-      el.seals.appendChild(seal);
+      const label = document.createElement('small');
+      label.className = 'explore-seal-label';
+      label.textContent = positionParts(index).full;
+      wrap.appendChild(seal);
+      wrap.appendChild(label);
+      el.seals.appendChild(wrap);
     });
     if (isComplete(chapter)) {
       const button = document.createElement('button');
@@ -216,19 +285,41 @@
     el.mapBg.src = chapter.scene;
     setText(el.mapTitle, '让线索回到它们的出处');
     setText(el.mapLine, '四条线索已连成一张风土图。' + chapter.title + '。');
-    setText(el.mapDate, new Date().toLocaleDateString('zh-CN') + ' · ' + chapter.title);
+    setText(el.mapDate, formatDate(state.completed[chapter.id]) + ' · ' + chapter.title);
     el.mapCards.innerHTML = '';
-    chapter.points.forEach((point) => {
+    if (el.mapLink) el.mapLink.setAttribute('points', chapter.points.map((point) => point.x + ',' + point.y).join(' '));
+    if (el.mapLink) el.mapLink.classList.toggle('solid', chapter.points.every((point) => !!point.image));
+    chapter.points.forEach((point, index) => {
       const card = document.createElement('div');
-      card.className = 'explore-map-card';
+      card.className = 'explore-map-card' + (point.image ? ' has-image' : ' no-image');
       card.style.setProperty('--point-x', point.x + '%');
       card.style.setProperty('--point-y', point.y + '%');
-      const glyph = document.createElement('i');
-      glyph.textContent = point.glyph;
+      if (point.image) {
+        const image = document.createElement('img');
+        image.src = assetUrl(point.image);
+        image.alt = point.name + '缩略图';
+        card.appendChild(image);
+      } else {
+        const empty = document.createElement('span');
+        empty.className = 'explore-map-card-empty';
+        empty.textContent = '未获得';
+        card.appendChild(empty);
+      }
+      const body = document.createElement('div');
+      body.className = 'explore-map-card-body';
+      const number = document.createElement('span');
+      number.className = 'explore-map-card-num';
+      number.textContent = positionParts(index).number;
       const name = document.createElement('span');
-      name.textContent = point.name;
-      card.appendChild(glyph);
-      card.appendChild(name);
+      name.className = 'explore-map-card-name';
+      name.textContent = positionParts(index).label;
+      const status = document.createElement('span');
+      status.className = 'explore-map-card-state';
+      status.textContent = point.image ? '已获得' : '未获得';
+      body.appendChild(number);
+      body.appendChild(name);
+      body.appendChild(status);
+      card.appendChild(body);
       el.mapCards.appendChild(card);
     });
     const topic = chapter.topic || (chapterIndex(chapter) === 0 ? 'episodes/01.html' : '');
@@ -276,7 +367,7 @@
   function renderSound() {
     const on = state.sound;
     el.sound.setAttribute('aria-pressed', on ? 'true' : 'false');
-    setText(el.sound, on ? '声音：开' : '声音：关');
+    setText(el.sound, on && (!audio || !audio.started) ? '声音：开 · 点击启用' : (on ? '声音：开' : '声音：关'));
   }
 
   function renderDrawer() {
@@ -284,6 +375,10 @@
     if (!point) return;
     setText(el.drawerTitle, chapter.title);
     el.drawerBody.innerHTML = '';
+    const relation = document.createElement('p');
+    relation.className = 'explore-relation';
+    relation.textContent = RELATION;
+    el.drawerBody.appendChild(relation);
     const fragment = document.createElement('div');
     fragment.className = 'explore-fragment';
     const fragmentLabel = document.createElement('p');
@@ -317,6 +412,53 @@
     }
   }
 
+  function missingImageIds() {
+    return chapter.points.filter((point) => !point.image).map((point) => point.id);
+  }
+
+  function logMissingImages() {
+    console.log('[explore] 缺图：' + missingImageIds().join(', '));
+  }
+
+  function renderDebug() {
+    const previous = document.getElementById('explore-debug');
+    if (previous) previous.remove();
+    if (new URLSearchParams(window.location.search).get('debug') !== '1') return;
+    const panel = document.createElement('section');
+    panel.id = 'explore-debug';
+    panel.className = 'explore-debug';
+    const heading = document.createElement('h3');
+    heading.textContent = '检查表 · ' + chapter.title;
+    const table = document.createElement('table');
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    ['线索', '图', '疑点', '来源'].forEach((text) => {
+      const th = document.createElement('th');
+      th.textContent = text;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    const tbody = document.createElement('tbody');
+    chapter.points.forEach((point, index) => {
+      const row = document.createElement('tr');
+      const name = document.createElement('td');
+      name.textContent = positionParts(index).full;
+      row.appendChild(name);
+      [[!!point.image, point.image ? '✓' : '缺'], [!!point.question, point.question ? '✓' : '缺'], [!!point.source, point.source ? '✓' : '缺']].forEach((item) => {
+        const cell = document.createElement('td');
+        cell.className = item[0] ? 'ok' : 'missing';
+        cell.textContent = item[1];
+        row.appendChild(cell);
+      });
+      tbody.appendChild(row);
+    });
+    table.appendChild(thead);
+    table.appendChild(tbody);
+    panel.appendChild(heading);
+    panel.appendChild(table);
+    shell.appendChild(panel);
+  }
+
   function renderAll() {
     renderSteps();
     renderSeals();
@@ -326,6 +468,7 @@
     renderDoubts();
     renderSound();
     renderDrawer();
+    renderDebug();
   }
 
   function openDrawer() {
@@ -381,6 +524,7 @@
     current = index;
     if (!isLit(chapter, point)) state.lit.push(pointKey(chapter, point));
     if (!isRead(chapter, point)) state.read.push(pointKey(chapter, point));
+    if (isComplete(chapter) && !state.completed[chapter.id]) state.completed[chapter.id] = new Date().toISOString();
     save();
     renderSteps();
     renderSeals();
@@ -440,6 +584,7 @@
     state.lit = state.lit.filter((key) => key.indexOf(chapter.id + ':') !== 0);
     state.read = state.read.filter((key) => key.indexOf(chapter.id + ':') !== 0);
     state.doubts = state.doubts.filter((doubt) => doubt.chapter !== chapter.id);
+    delete state.completed[chapter.id];
     current = 0;
     save();
     closeDrawer();
@@ -467,83 +612,101 @@
     canvas.toBlob((blob) => download('太守寻非遗-印记.png', blob), 'image/png');
   }
 
-  function downloadMap() {
+  async function downloadMap() {
     if (!isComplete(chapter) || !chapter.scene) return;
+    const sources = [chapter.scene].concat(chapter.points.map((point) => point.image)).concat([QR_PATH]);
+    const images = await Promise.all(sources.map((path) => loadImage(path ? assetUrl(path) : '')));
+    const background = images[0];
+    const thumbnails = images.slice(1, 1 + chapter.points.length);
+    const qr = images[images.length - 1];
     const canvas = document.createElement('canvas');
     canvas.width = 1600;
-    canvas.height = 1000;
+    canvas.height = 1280;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#332A21';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const image = new Image();
-    image.onload = () => {
-      const scale = Math.max(canvas.width / image.width, canvas.height / image.height);
-      const w = image.width * scale;
-      const h = image.height * scale;
-      ctx.globalAlpha = .35;
-      ctx.drawImage(image, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-      ctx.globalAlpha = 1;
-      chapter.points.forEach((point) => {
-        const x = canvas.width * point.x / 100;
-        const y = canvas.height * point.y / 100;
-        ctx.fillStyle = '#F2E9D8';
-        ctx.fillRect(x - 80, y - 80, 160, 160);
-        ctx.strokeStyle = '#C9BCA3';
-        ctx.strokeRect(x - 80, y - 80, 160, 160);
-        ctx.fillStyle = '#332A21';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = '600 58px "Songti SC", serif';
-        ctx.fillText(point.glyph, x, y - 12);
-        ctx.font = '24px "PingFang SC", sans-serif';
-        ctx.fillText(point.name, x, y + 44);
-      });
+    ctx.globalAlpha = .24;
+    drawCover(ctx, background, 0, 0, canvas.width, canvas.height);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(51,42,33,.86)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#C9BCA3';
+    ctx.font = '22px "PingFang SC", sans-serif';
+    ctx.fillText('第一章通关记录', 70, 80);
+    ctx.fillStyle = '#F2E9D8';
+    ctx.font = '600 52px "Songti SC", serif';
+    ctx.fillText(chapter.title, 70, 148);
+    ctx.fillStyle = '#C9BCA3';
+    ctx.font = '22px "PingFang SC", sans-serif';
+    ctx.fillText('完成日期：' + formatDate(state.completed[chapter.id]), 70, 190);
+
+    chapter.points.forEach((point, index) => {
+      const x = 70 + index * 370;
+      const y = 240;
       ctx.fillStyle = '#F2E9D8';
-      ctx.textAlign = 'left';
-      ctx.font = '600 52px "Songti SC", serif';
-      ctx.fillText('让线索回到它们的出处', 70, 110);
+      ctx.fillRect(x, y, 340, 168);
+      if (point.image) {
+        drawCover(ctx, thumbnails[index], x + 1, y + 1, 338, 118);
+      } else {
+        ctx.fillStyle = '#C9BCA3';
+        ctx.fillRect(x + 1, y + 1, 338, 118);
+        ctx.fillStyle = '#332A21';
+        ctx.font = '20px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('未获得', x + 170, y + 68);
+        ctx.textAlign = 'left';
+      }
+      ctx.fillStyle = '#9B9488';
+      ctx.font = '18px "PingFang SC", sans-serif';
+      ctx.fillText(positionParts(index).full, x + 12, y + 152);
+    });
+
+    ctx.fillStyle = '#F2E9D8';
+    ctx.font = '600 34px "Songti SC", serif';
+    ctx.fillText('四条疑点与真实出处', 70, 510);
+    chapter.points.forEach((point, index) => {
+      const y = 572 + index * 146;
+      ctx.fillStyle = '#A8442A';
+      ctx.font = '600 24px "Songti SC", serif';
+      ctx.fillText(positionParts(index).number, 70, y);
+      ctx.fillStyle = '#F2E9D8';
+      ctx.font = '22px "PingFang SC", sans-serif';
+      const lines = wrapText(ctx, point.question, 900);
+      lines.slice(0, 2).forEach((line, lineIndex) => ctx.fillText(line, 130, y + lineIndex * 30));
       ctx.fillStyle = '#C9BCA3';
-      ctx.font = '24px "PingFang SC", sans-serif';
-      ctx.fillText(new Date().toLocaleDateString('zh-CN') + ' · ' + chapter.title, 70, 155);
-      canvas.toBlob((blob) => download('太守寻非遗-风土图.png', blob), 'image/png');
-    };
-    image.src = new URL(chapter.scene, window.location.href).href;
+      ctx.font = '17px "PingFang SC", sans-serif';
+      ctx.fillText('来源：' + point.source, 130, y + 74);
+    });
+
+    ctx.fillStyle = 'rgba(242,233,216,.94)';
+    ctx.fillRect(1080, 590, 450, 540);
+    if (qr) {
+      ctx.drawImage(qr, 1195, 655, 220, 220);
+    } else {
+      ctx.fillStyle = '#C9BCA3';
+      ctx.fillRect(1195, 655, 220, 220);
+    }
+    ctx.fillStyle = '#332A21';
+    ctx.textAlign = 'center';
+    ctx.font = '600 28px "Songti SC", serif';
+    ctx.fillText('longflame.cn', 1305, 940);
+    ctx.font = '18px "PingFang SC", sans-serif';
+    ctx.fillText('本章二维码', 1305, 978);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#C9BCA3';
+    ctx.font = '17px "PingFang SC", sans-serif';
+    ctx.fillText('底图为 AI 生成的示意图，线索与出处为真实资料。', 70, 1224);
+    canvas.toBlob((blob) => download('太守寻非遗-第一章通关记录.png', blob), 'image/png');
   }
 
   function exportDoubts() {
     if (!state.doubts.length) return;
     const text = state.doubts.map((doubt) => [doubt.chapterTitle || doubt.chapter, doubt.question, doubt.source].join(' / ')).join('\n');
     download('太守寻非遗-疑点清单.txt', new Blob([text], { type: 'text/plain;charset=utf-8' }));
-  }
-
-  function makeAmbient(context, kind) {
-    const length = context.sampleRate * 10;
-    const buffer = context.createBuffer(1, length, context.sampleRate);
-    const channel = buffer.getChannelData(0);
-    const fade = Math.floor(context.sampleRate * .5);
-    for (let i = 0; i < length; i++) {
-      const time = i / context.sampleRate;
-      const wave = Math.sin(time * 2.31) * .38 + Math.sin(time * 5.17 + 1.4) * .28 + Math.sin(time * 11.3 + .7) * .16;
-      if (kind === 'water') channel[i] = wave * (.7 + .3 * Math.sin(time * 1.7));
-      else if (kind === 'wind') channel[i] = wave * (.55 + .45 * Math.sin(time * .31));
-      else channel[i] = wave * (.55 + .45 * Math.sin(time * 3.7));
-    }
-    for (let i = 0; i < fade; i++) {
-      const tail = length - fade + i;
-      channel[tail] = channel[tail] * (1 - i / fade) + channel[i] * (i / fade);
-    }
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    const filter = context.createBiquadFilter();
-    filter.type = kind === 'water' ? 'highpass' : kind === 'wind' ? 'lowpass' : 'bandpass';
-    filter.frequency.value = kind === 'water' ? 700 : kind === 'wind' ? 420 : 980;
-    filter.Q.value = kind === 'fire' ? .7 : .4;
-    const gain = context.createGain();
-    gain.gain.value = .028;
-    source.connect(filter);
-    filter.connect(gain);
-    return { source: source, gain: gain };
   }
 
   function ensureAudio() {
@@ -553,25 +716,49 @@
     const master = context.createGain();
     master.gain.value = 0;
     master.connect(context.destination);
-    ['water', 'wind', 'fire'].forEach((kind) => {
-      const track = makeAmbient(context, kind);
-      track.gain.connect(master);
-      track.source.start();
+    const tracks = Object.keys(AUDIO).map((kind) => {
+      const media = new Audio(assetUrl(AUDIO[kind]));
+      media.loop = true;
+      media.preload = 'auto';
+      media.addEventListener('error', () => console.error('[explore] 音源加载失败：' + AUDIO[kind]));
+      const source = context.createMediaElementSource(media);
+      source.connect(master);
+      return { kind: kind, media: media, source: source };
     });
-    return { context: context, master: master };
+    return { context: context, master: master, tracks: tracks, started: false };
+  }
+
+  function rampSound(on) {
+    if (!audio) return;
+    const now = audio.context.currentTime;
+    audio.master.gain.cancelScheduledValues(now);
+    audio.master.gain.setValueAtTime(audio.master.gain.value, now);
+    audio.master.gain.linearRampToValueAtTime(on ? .12 : 0, now + (on ? .6 : .4));
+  }
+
+  async function startAudio() {
+    if (!audio) audio = ensureAudio();
+    if (!audio) return;
+    try {
+      await audio.context.resume();
+      await Promise.all(audio.tracks.map((track) => track.media.play()));
+      audio.started = true;
+      rampSound(true);
+      renderSound();
+    } catch (error) {
+      console.error('[explore] 声音启动失败', error);
+    }
   }
 
   function setSound(on) {
     state.sound = on;
     save();
     renderSound();
-    if (on && !audio) audio = ensureAudio();
-    if (!audio) return;
-    const now = audio.context.currentTime;
-    audio.context.resume();
-    audio.master.gain.cancelScheduledValues(now);
-    audio.master.gain.setValueAtTime(audio.master.gain.value, now);
-    audio.master.gain.linearRampToValueAtTime(on ? .12 : 0, now + .6);
+    if (on) {
+      startAudio();
+    } else if (audio && audio.started) {
+      rampSound(false);
+    }
   }
 
   function saveScroll() {
@@ -613,7 +800,7 @@
   el.doubtsOpen.addEventListener('click', openDoubts);
   el.doubtsClose.addEventListener('click', closeDoubts);
   el.doubtsExport.addEventListener('click', exportDoubts);
-  el.sound.addEventListener('click', () => setSound(!state.sound));
+  el.sound.addEventListener('click', () => { if (state.sound && (!audio || !audio.started)) setSound(true); else setSound(!state.sound); });
   el.mapSave.addEventListener('click', downloadMap);
   el.restart.addEventListener('click', restartChapter);
   document.addEventListener('keydown', (event) => {
@@ -636,9 +823,9 @@
 
   renderAll();
   restoreScroll();
+  logMissingImages();
   if (!window.AudioContext && !window.webkitAudioContext) {
     el.sound.disabled = true;
     setText(el.sound, '声音不可用');
   }
-  if (state.sound) setSound(true);
 })();

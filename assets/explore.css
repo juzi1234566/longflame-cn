@@ -8,7 +8,9 @@
 .explore-tool-btn { padding: 7px 11px; border: 1px solid rgba(232, 223, 204, .5); background: transparent; color: #F2E9D8; font: inherit; font-size: 12px; letter-spacing: .08em; cursor: pointer; }
 .explore-tool-btn[aria-pressed="true"] { border-color: #A8442A; color: #A8442A; }
 .explore-tool-btn:hover, .explore-tool-btn:focus-visible { border-color: #A8442A; color: #A8442A; }
-.explore-seals { display: flex; align-items: center; gap: 8px; padding: 14px 18px 0; }
+.explore-seals { display: flex; align-items: flex-start; gap: 18px; padding: 14px 18px 0; }
+.explore-seal { display: grid; justify-items: center; gap: 5px; }
+.explore-seal-label { color: #9B9488; font-size: 11px; letter-spacing: .06em; white-space: nowrap; }
 .explore-seal-slot { display: grid; width: 28px; height: 28px; place-items: center; border: 1px dashed #C9BCA3; background: transparent; color: transparent; font-family: var(--song); font-size: 15px; }
 .explore-seal-slot.filled { border: 1px solid #A8442A; border-radius: 1px; background: #A8442A; color: #F2E9D8; animation: exploreSeal .3s ease both; }
 @keyframes exploreSeal { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
@@ -33,18 +35,29 @@
 .explore-map { margin-top: 18px; opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease, visibility 0s linear .6s; pointer-events: none; }
 .explore-map.open { opacity: 1; visibility: visible; transform: none; transition: opacity .6s ease, transform .6s ease, visibility 0s; pointer-events: auto; }
 .explore-map-inner { padding: 28px; border: 1px solid rgba(232, 223, 204, .18); background: rgba(51, 42, 33, .58); }
+.explore-map-guide { margin-bottom: 18px; color: #C9BCA3; font-size: 12px; letter-spacing: .08em; }
 .explore-map-scene { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid rgba(232, 223, 204, .22); background: #332A21; }
 .explore-map-scene > img { width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+.explore-map-links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.explore-map-link { fill: none; stroke: #D9CDB8; stroke-width: .6; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; transition: stroke .3s ease, stroke-dasharray .3s ease; }
+.explore-map-link.solid { stroke: #A8442A; stroke-dasharray: none; }
 .explore-map-cards { position: absolute; inset: 0; }
-.explore-map-card { position: absolute; left: var(--point-x); top: var(--point-y); display: grid; width: 120px; height: 120px; place-content: center; gap: 4px; transform: translate(-50%, -50%); border: 1px solid #C9BCA3; background: #F2E9D8; color: #332A21; text-align: center; }
-.explore-map-card i { font-family: var(--song); font-size: 34px; font-style: normal; line-height: 1; }
-.explore-map-card span { font-size: 11px; letter-spacing: .1em; }
+.explore-map-card { position: absolute; left: var(--point-x); top: var(--point-y); width: 148px; height: 132px; overflow: hidden; transform: translate(-50%, -50%); border: 1px solid #F2E9D8; background: #F2E9D8; color: #332A21; text-align: center; }
+.explore-map-card.no-image { display: grid; align-content: center; border: 1px dashed #C9BCA3; background: rgba(242, 233, 216, .94); }
+.explore-map-card img { display: block; width: 100%; height: 74px; object-fit: cover; }
+.explore-map-card-empty { display: grid; height: 74px; place-items: center; color: #C9BCA3; font-size: 12px; letter-spacing: .2em; }
+.explore-map-card-body { padding: 7px 6px; }
+.explore-map-card-num { color: #9B9488; font-size: 11px; letter-spacing: .08em; }
+.explore-map-card-name { margin-top: 3px; font-family: var(--song); font-size: 14px; }
+.explore-map-card-state { margin-top: 4px; color: #9B9488; font-size: 11px; letter-spacing: .12em; }
+.explore-map-card.no-image .explore-map-card-state { color: #C9BCA3; }
 .explore-map-meta { margin-top: 20px; color: #F2E9D8; }
 .explore-map-meta .label { color: #C9BCA3; font-size: 11px; letter-spacing: .3em; }
 .explore-map-meta h2 { margin-top: 8px; font-size: clamp(28px, 3vw, 44px); letter-spacing: .08em; }
 .explore-map-meta p:not(.label) { margin-top: 8px; color: #E8DFCC; font-size: 14px; }
 .explore-map-date { color: #C9BCA3 !important; font-size: 11px !important; letter-spacing: .12em; }
-.explore-map-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.explore-map-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.explore-map-save-note { color: #C9BCA3; font-size: 11px; line-height: 1.7; }
 .explore-action { padding: 11px 16px; border: 1px solid #E8DFCC; background: transparent; color: #E8DFCC; font: inherit; font-size: 13px; letter-spacing: .08em; text-decoration: none; cursor: pointer; }
 .explore-action:hover, .explore-action:focus-visible { border-color: #A8442A; color: #A8442A; }
 .explore-restart { margin-top: 16px; padding: 3px 0; border: 0; border-bottom: 1px solid currentColor; background: transparent; color: #C9BCA3; font: inherit; font-size: 12px; letter-spacing: .08em; cursor: pointer; }
@@ -58,6 +71,7 @@
 .explore-drawer-nav button { padding: 4px 0; border: 0; border-bottom: 1px solid currentColor; background: transparent; color: #5C564A; font: inherit; cursor: pointer; }
 .explore-drawer-nav button[disabled] { opacity: .35; cursor: default; }
 .explore-drawer-body, .explore-doubts-body { flex: 1; overflow-y: auto; padding: 24px; }
+.explore-relation { margin-bottom: 20px; padding: 12px 14px; border-left: 2px solid #A8442A; background: rgba(201, 188, 163, .16); color: #5C564A; font-size: 13px; line-height: 1.8; }
 .explore-fragment { font-size: 14px; line-height: 2; }
 .explore-fragment .label { color: #9B9488; font-size: 11px; letter-spacing: .3em; }
 .explore-question { margin-top: 22px; padding-left: 14px; border-left: 2px solid #A8442A; color: #5C564A; font-size: 14px; line-height: 2; }
@@ -75,6 +89,12 @@
 .explore-doubts-export { width: 100%; padding: 11px; border: 1px solid #A8442A; background: transparent; color: #A8442A; font: inherit; font-size: 13px; letter-spacing: .08em; cursor: pointer; }
 .explore-doubts-export:hover, .explore-doubts-export:focus-visible { background: #A8442A; color: #F2E9D8; }
 .explore-empty { color: #9B9488; font-size: 13px; line-height: 1.8; }
+.explore-debug { margin-top: 24px; padding: 18px; border: 1px solid rgba(232, 223, 204, .28); background: rgba(51, 42, 33, .76); color: #F2E9D8; }
+.explore-debug h3 { margin: 0 0 12px; font-family: var(--song); font-size: 16px; font-weight: 400; }
+.explore-debug table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.explore-debug th, .explore-debug td { padding: 7px 8px; border-bottom: 1px solid rgba(232, 223, 204, .18); text-align: left; }
+.explore-debug .ok { color: #D9CDB8; }
+.explore-debug .missing { color: #A8442A; }
 .fengtu-scroll { margin-top: 28px; }
 .fengtu-sheet { position: relative; margin-bottom: 26px; overflow: hidden; border: 1px solid rgba(232, 223, 204, .2); background: #332A21; }
 .fengtu-sheet > img { width: 100%; height: 520px; object-fit: cover; opacity: .35; }
@@ -97,9 +117,10 @@
   .explore-chapter-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .explore-map-inner { padding: 20px; }
   .explore-map-scene { aspect-ratio: auto; padding: 18px; }
-  .explore-map-cards { position: static; display: grid; grid-template-columns: repeat(2, 96px); justify-content: center; gap: 12px; }
-  .explore-map-card { position: relative; left: auto; top: auto; width: 96px; height: 96px; transform: none; }
-  .explore-map-card i { font-size: 26px; }
+  .explore-map-links { display: none; }
+  .explore-map-cards { position: static; display: grid; grid-template-columns: repeat(2, 140px); justify-content: center; gap: 12px; }
+  .explore-map-card { position: relative; left: auto; top: auto; width: 140px; height: 124px; transform: none; }
+  .explore-map-card img, .explore-map-card-empty { height: 66px; }
   .explore-drawer, .explore-doubts { top: auto; bottom: 0; width: 100%; height: 92vh; transform: translateY(100%); border-top: 1px solid #C9BCA3; border-left: 0; }
   .explore-drawer.open, .explore-doubts.open { transform: none; }
 }
