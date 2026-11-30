@@ -225,13 +225,21 @@
       var list = (PROVS[prov] || { items: [] }).items;
       return list.filter(matches);
     };
+    var tileAlpha = function (n) {
+      if (!n) return .03;
+      return Math.min(Math.max(.03 + .018 * n, .04), .26);
+    };
     var paintTiles = function () {
       tiles.forEach(function (t) {
         var n = itemsOf(t.dataset.prov).length;
         var num = t.querySelector('.num');
         if (num) num.textContent = n ? n : '';
         if (t.classList.contains('tile')) {
+          var alpha = tileAlpha(n);
+          t.dataset.count = n;
+          t.style.setProperty('--a', alpha.toFixed(3));
           t.classList.toggle('empty', !n);
+          t.classList.toggle('deep', alpha > .16);
           t.setAttribute('aria-label', t.dataset.short + (n ? '，收录 ' + n + ' 条' : '，暂未收录'));
         }
       });
@@ -358,7 +366,7 @@
         (picks.length ? '<ul class="favorites-list">' + picks.map(function (x) { return '<li><div><h3>' + esc(x.n) + '</h3><p>' + esc(x.p0) + ' · ' + esc(x.r) + ' · ' + esc(x.f) + '</p></div><div><button type="button" class="food-detail" data-food-id="' + esc(x.id) + '">详情</button><button type="button" class="food-favorite" data-food-id="' + esc(x.id) + '" aria-pressed="true">已收藏</button></div></li>'; }).join('') + '</ul>' : '<p class="favorites-empty">还没有收藏。看到感兴趣的项目，点“收藏”就会保存在这台设备上。</p>');
       syncFavoriteButtons();
     };
-    tiles.forEach(function (t) { t.addEventListener('click', function () { select(t.dataset.prov); }); });
+    tiles.forEach(function (t) { t.addEventListener('click', function () { if (t.classList.contains('empty')) return; select(t.dataset.prov); }); });
     chips.forEach(function (c) {
       c.addEventListener('click', function () {
         flavor = c.dataset.flavor || '';
