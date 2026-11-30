@@ -689,26 +689,33 @@ sup a { color: var(--zhe-d); }
 .panel-head p { font-size: 14px; color: var(--jin); letter-spacing: .1em; }
 .panel-head a { margin-left: auto; font-size: 12px; letter-spacing: .1em; color: var(--dim); border-bottom: 1px solid var(--xuan-line); }
 .panel-empty { font-family: var(--song); font-size: 19px; line-height: 1.85; letter-spacing: .1em; color: var(--dim); padding-top: 22px; }
-.map-food-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+.map-food-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 12px; margin-top: 22px; }
 .card { min-width: 0; overflow: hidden; }
-.map-food-cards .card { border: 1px solid var(--xuan-line); background: rgba(239, 231, 214, .035); padding: 8px; }
+.map-food-cards .card { display: flex; flex-direction: column; border: 1px solid var(--xuan-line); background: rgba(239, 231, 214, .035); padding: 16px 16px 20px; }
 .card-media { position: relative; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 2px; }
 .card-media picture { display: block; width: 100%; height: 100%; }
 .card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.card-body { min-width: 0; }
-.map-food-type { font-size: 11px; letter-spacing: .16em; color: var(--jin); margin-top: 11px; }
-.map-food-cards h3 { font-family: var(--song); font-size: 19px; line-height: 1.5; letter-spacing: .04em; margin: 4px 0 4px; }
-.map-food-cards .r { font-size: 12px; color: var(--dim); min-height: 3.4em; }
-.map-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
-.map-card-actions button { border: 1px solid var(--xuan-line); background: transparent; color: var(--mi); font: inherit; font-size: 11px; letter-spacing: .06em; line-height: 1.25; padding: 7px 8px; transition: border-color .18s ease, background .18s ease, color .18s ease; }
+.map-food-cards figure { margin: 0; flex: 0 0 auto; }
+.map-food-cards .framed { padding: 0; border: 0; }
+.map-food-cards .framed > .ph.ph { height: auto; min-height: 0; aspect-ratio: 4 / 3; }
+.card-body { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.map-food-cards .card-media, .map-food-cards figure, .map-food-cards .map-food-type, .map-food-cards h3, .map-food-cards .r { flex: 0 0 auto; }
+.map-food-type { font-size: 11px; letter-spacing: .16em; color: var(--jin); margin-top: 12px; }
+.map-food-cards h3 { font-family: var(--song); font-size: 19px; line-height: 1.5; letter-spacing: .04em; margin: 8px 0 0; }
+.map-food-cards h3.is-long { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.map-food-cards .r { font-size: 12px; color: var(--dim); margin-top: 8px; }
+.card-actions { margin-top: auto; }
+.map-card-actions { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0; }
+.map-card-actions button { flex: 1 1 0; min-width: 0; box-sizing: border-box; height: 32px; padding: 0; border: 1px solid var(--xuan-line); background: transparent; color: var(--mi); font: inherit; font-size: 12px; letter-spacing: .06em; line-height: 30px; white-space: nowrap; transition: border-color .18s ease, background .18s ease, color .18s ease; }
 .map-card-actions .food-detail { border-color: rgba(189, 154, 95, .72); color: var(--jin); }
 .map-card-actions .food-detail:hover, .map-card-actions .food-detail:focus-visible { border-color: var(--jin); background: rgba(189, 154, 95, .13); color: #E8CC94; outline: none; }
 .map-card-actions .food-favorite { color: var(--dim); }
 .map-card-actions .food-favorite:hover, .map-card-actions .food-favorite:focus-visible { border-color: var(--dim); color: var(--mi); outline: none; }
 .map-card-actions .food-favorite[aria-pressed="true"] { border-color: var(--zhu); background: rgba(184, 48, 30, .2); color: #FFD9CC; }
-.map-food-cards .src { display: inline-block; color: var(--jin); font-size: 11px; letter-spacing: .08em; margin-top: 7px; }
+.map-food-cards .src { display: inline-block; color: var(--jin); font-size: 11px; letter-spacing: .08em; margin-top: 12px; }
 .map-food-cards .src:hover { border-bottom: 1px solid currentColor; }
-.panel-more { font-size: 12px; color: var(--dim); letter-spacing: .06em; margin-top: 16px; }
+.panel-more { display: inline-block; margin-top: 16px; font-size: 12px; color: #A8442A; letter-spacing: .06em; text-decoration: none; }
+.panel-more:hover { text-decoration: underline; }
 .food-explore { margin-top: 32px; padding: 32px; border-top: 1px solid var(--xuan-line); }
 .food-explore-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 28px; border: 1px solid #C9BCA3; background: #FAF5EA; }
 .food-explore-head h2 { margin: 0; font-family: var(--song); font-size: 20px; font-weight: 400; letter-spacing: .2em; color: #2B2B26; white-space: nowrap; }
@@ -1037,11 +1044,9 @@ sup a { color: var(--zhe-d); }
   .chips { gap: 7px; margin-bottom: 28px; }
   .chip { min-height: 38px; padding: 7px 10px; font-size: 13px; gap: 7px; }
   .map-food-cards { grid-template-columns: 1fr; gap: 10px; }
-  .map-food-cards .card { padding: 16px; }
-  .card-media { aspect-ratio: 16 / 10; }
-  .map-food-type { margin-top: 0; }
+  .map-food-cards .card { padding: 16px 16px 20px; }
+  .map-food-type { margin-top: 12px; }
   .map-food-cards h3 { font-size: 17px; }
-  .map-food-cards .r { min-height: 0; }
   .explore-head { display: block; }
   .explore-head h2 { margin-top: 8px; font-size: 24px; }
   .explore-grid, .story-strip { grid-template-columns: 1fr; }
@@ -1263,8 +1268,7 @@ body[data-page="home"] .home-hubs a:hover p, body[data-page="home"] .home-hubs a
   .js .hero-lead { animation-delay: 1s; }
   .js .hero-more { animation-delay: 1.2s; }
   .map-food-cards { grid-template-columns: 1fr; }
-  .map-food-cards .card { padding: 16px; }
-  .card-media { aspect-ratio: 16 / 10; }
+  .map-food-cards .card { padding: 16px 16px 20px; }
 }
 
 /* ---------- 统一区块标题 ---------- */
@@ -1378,7 +1382,6 @@ main:has(.map-band) .section-title-seal { color: #2B2B26; }
 .map-band .map-note,
 .map-band .panel-hint,
 .map-band .panel-empty,
-.map-band .panel-more,
 .map-band .map-food-cards .r,
 .map-band .explore-card > p:not(.explore-kicker),
 .map-band .explore-card small,
@@ -1429,6 +1432,8 @@ main:has(.map-band) .section-title-seal { color: #2B2B26; }
 .map-band .panel-head a { color: #5C564A; border-bottom-color: #C9BCA3; }
 .map-band .panel-head a:hover { color: #A8442A; border-bottom-color: #A8442A; }
 .map-band .map-food-cards li { border: 1px solid #C9BCA3; border-radius: 2px; background: #FAF5EA; }
+.map-band .panel-more { color: #A8442A; text-decoration: none; }
+.map-band .panel-more:hover { text-decoration: underline; }
 .map-band .map-food-cards .src { color: #A8442A; }
 .map-band .map-card-actions button,
 .map-band .explore-card .food-detail,

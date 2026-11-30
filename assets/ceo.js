@@ -248,19 +248,20 @@
       if (!current) { panel.innerHTML = '<p class="panel-hint">点一个方块，看这个省份的非遗美食。</p>'; return; }
       var list = itemsOf(current), short = (PROVS[current] || {}).s || current;
       var group = document.querySelector('.ms-group[data-prov="' + current + '"]');
+      var groupHref = group && list.length ? '#' + group.id : '';
       var h = '<div class="panel-head">' + sectionTitle(esc(current), '风味落点 · ' + esc(short), true) + '<p>' + (list.length ? numSpan(list.length) + ' 子项' : '') + '</p>' +
-        (group && list.length ? '<a href="#' + group.id + '">看完整清单 ↓</a>' : '') + '</div>';
+        (groupHref ? '<a href="' + esc(groupHref) + '">看完整清单 ↓</a>' : '') + '</div>';
       if (!list.length) { panel.innerHTML = h + '<p class="panel-empty">当前筛选下暂未收录；可切换到“全部风味”继续探索。</p>'; return; }
       var picks = list.slice(0, 3);
       panel.innerHTML = h + '<ul class="map-food-cards">' + picks.map(function (x, i) {
         var photo = x.p
           ? cardFigure(x, i < 2)
           : (x.g
-            ? framedFigure({ src: x.g[0], alt: x.g[1], w: 240, h: 180 })
+            ? framedFigure({ src: x.g[0], alt: x.g[1], w: 240, h: 180, ratio: 'r43' })
             : '<span>暂无配图</span>');
         var isCompared = compared.indexOf(String(x.id)) >= 0;
-        return '<li class="card">' + photo + '<div class="card-body"><p class="map-food-type">' + esc(x.f) + '</p><h3>' + esc(x.n) + '</h3><p class="r">' + esc(x.r) + '</p><p class="map-card-actions"><button type="button" class="food-detail" data-food-id="' + esc(x.id) + '">查看详情</button><button type="button" class="food-favorite" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isFavorite(x.id) ? 'true' : 'false') + '">' + (isFavorite(x.id) ? '已收藏' : '收藏') + '</button><button type="button" class="food-compare" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isCompared ? 'true' : 'false') + '">对比</button></p><a class="src" href="' + esc(x.u) + '" target="_blank" rel="noopener">官方资料 ' + ARROW + '</a></div></li>';
-      }).join('') + '</ul>' + (list.length > picks.length ? '<p class="panel-more">本省还有 ' + numSpan(list.length - picks.length) + ' 项，可在完整清单中继续浏览。</p>' : '');
+        return '<li class="card">' + photo + '<div class="card-body"><p class="map-food-type">' + esc(x.f) + '</p><h3>' + esc(x.n) + '</h3><p class="r">' + esc(x.r) + '</p><div class="card-actions"><p class="map-card-actions"><button type="button" class="food-detail" data-food-id="' + esc(x.id) + '">查看详情</button><button type="button" class="food-favorite" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isFavorite(x.id) ? 'true' : 'false') + '">' + (isFavorite(x.id) ? '已收藏' : '收藏') + '</button><button type="button" class="food-compare" data-food-id="' + esc(x.id) + '" aria-pressed="' + (isCompared ? 'true' : 'false') + '">对比</button></p><a class="src" href="' + esc(x.u) + '" target="_blank" rel="noopener">官方资料 ' + ARROW + '</a></div></div></li>';
+      }).join('') + '</ul>' + (list.length > picks.length ? '<a class="panel-more" href="' + esc(groupHref || '#') + '">本省还有 ' + numSpan(list.length - picks.length) + ' 项，查看完整清单 ' + ARROW + '</a>' : '');
       void short;
     };
     var select = function (prov, fromHash) {
