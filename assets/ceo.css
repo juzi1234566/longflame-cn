@@ -485,8 +485,9 @@ main:has(> .yaji-draw-wrap) { background: transparent !important; background-ima
 .pn a:hover b { color: var(--zhe); }
 
 /* ---------- 单集页 ---------- */
-.stage { padding: 0 0 88px; }
-.stage-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); column-gap: 48px; align-items: end; }
+.stage { max-width: 1120px; margin: 0 auto; padding: 48px 0 88px; }
+.stage > .container { padding: 0; }
+.stage-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .55fr); column-gap: 40px; align-items: center; max-width: 1120px; margin: 0 auto; }
 .stage-side > .kv { padding: 6px 18px; color: #E8DFCC; }
 .stage-side > .kv div { border-bottom-color: rgba(232, 223, 204, .15); }
 .stage-side > .kv div:first-child { border-top-color: rgba(232, 223, 204, .15); }
@@ -1110,7 +1111,7 @@ sup a { color: var(--zhe-d); }
   .arch-search input { width: 100%; }
   .arch-filter { flex: 1; }
   .arch-filter select { flex: 1; min-width: 0; }
-  .stage { padding-bottom: 56px; }
+  .stage { padding: 40px 20px 56px; }
   .stage-in { grid-template-columns: 1fr; row-gap: 26px; }
   .prose h3 { font-size: 24px; margin-top: 40px; }
   .prose p { font-size: 16px; line-height: 1.95; }
