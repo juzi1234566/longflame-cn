@@ -86,7 +86,9 @@
   }
 
   function positionParts(index) {
-    const label = POSITION_LABELS[index] || String(index + 1).padStart(2, '0') + ' · ' + (chapter.points[index] && chapter.points[index].name ? chapter.points[index].name : '碎片');
+    const custom = Array.isArray(chapter.positions) ? chapter.positions[index] : '';
+    const fallback = String(index + 1).padStart(2, '0') + ' · ' + (chapter.points[index] && chapter.points[index].name ? chapter.points[index].name : '碎片');
+    const label = custom || fallback;
     const parts = label.split(' · ');
     return { number: parts[0], label: parts[1] || label, full: label };
   }
@@ -164,8 +166,7 @@
   }
 
   function isUnlocked(item) {
-    const index = chapterIndex(item);
-    return index === 0 || isComplete(chapters[index - 1]);
+    return !!item && Array.isArray(item.points) && item.points.length > 0;
   }
 
   function isMobile() {
@@ -282,6 +283,7 @@
       return;
     }
     el.scene.src = chapter.scene;
+    el.scene.alt = chapter.title + ' 场景';
     el.mapBg.src = chapter.scene;
     setText(el.mapTitle, '让线索回到它们的出处');
     setText(el.mapLine, '四条线索已连成一张风土图。' + chapter.title + '。');
@@ -377,7 +379,7 @@
     el.drawerBody.innerHTML = '';
     const relation = document.createElement('p');
     relation.className = 'explore-relation';
-    relation.textContent = RELATION;
+    relation.textContent = chapter.relation || RELATION;
     el.drawerBody.appendChild(relation);
     const fragment = document.createElement('div');
     fragment.className = 'explore-fragment';
@@ -635,7 +637,7 @@
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#C9BCA3';
     ctx.font = '22px "PingFang SC", sans-serif';
-    ctx.fillText('第一章通关记录', 70, 80);
+    ctx.fillText(chapter.title + ' · 风土图记录', 70, 80);
     ctx.fillStyle = '#F2E9D8';
     ctx.font = '600 52px "Songti SC", serif';
     ctx.fillText(chapter.title, 70, 148);
@@ -700,7 +702,7 @@
     ctx.fillStyle = '#C9BCA3';
     ctx.font = '17px "PingFang SC", sans-serif';
     ctx.fillText('底图为 AI 生成的示意图，线索与出处为真实资料。', 70, 1224);
-    canvas.toBlob((blob) => download('太守寻非遗-第一章通关记录.png', blob), 'image/png');
+    canvas.toBlob((blob) => download('太守寻非遗-' + chapter.id + '-风土图记录.png', blob), 'image/png');
   }
 
   function exportDoubts() {
