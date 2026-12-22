@@ -1315,16 +1315,32 @@
       syncPreview();
       if (mailBtn) mailBtn.addEventListener('click', function () {
         var info = buildText(f);
+        if (window.TaishouCulture && window.TaishouCulture.recordSubmission) {
+          window.TaishouCulture.recordSubmission({
+            track: f.dataset.cwForm === 'call' ? (val(f, 'issue') || '主题征集') : (val(f, 'attr') || '自主投稿'),
+            title: val(f, 'title') || val(f, 'project') || '未命名作品',
+            author: val(f, 'author') || '创作者'
+          });
+          window.dispatchEvent(new CustomEvent('taishou:submission-saved'));
+        }
         var href = 'mailto:hello@longflame.com?subject=' + encodeURIComponent(info.subject) + '&body=' + encodeURIComponent(info.body);
         window.location.href = href;
-        toast(f, '已唤起邮件草稿（收件人 hello@longflame.com）');
+        toast(f, '已记录投稿并唤起邮件草稿（+40 创作者贡献积分）');
       });
       if (copyBtn) copyBtn.addEventListener('click', function () {
         var info = buildText(f);
+        if (window.TaishouCulture && window.TaishouCulture.recordSubmission) {
+          window.TaishouCulture.recordSubmission({
+            track: f.dataset.cwForm === 'call' ? (val(f, 'issue') || '主题征集') : (val(f, 'attr') || '自主投稿'),
+            title: val(f, 'title') || val(f, 'project') || '未命名作品',
+            author: val(f, 'author') || '创作者'
+          });
+          window.dispatchEvent(new CustomEvent('taishou:submission-saved'));
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(info.body).then(function () { toast(f, '已复制投稿信息，可直接粘贴发邮件'); }, function () { toast(f, '请手动选中复制或使用“生成投稿邮件”'); });
+          navigator.clipboard.writeText(info.body).then(function () { toast(f, '已复制投稿信息并累计 +40 贡献积分，可直接发邮件'); }, function () { toast(f, '请手动选中复制或使用“生成投稿邮件”'); });
         } else {
-          toast(f, '已准备好草稿，请使用“生成投稿邮件”');
+          toast(f, '已准备好草稿并累计 +40 贡献积分，请使用“生成投稿邮件”');
         }
       });
     });
