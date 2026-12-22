@@ -1,0 +1,1 @@
+import{c as e,t}from"./core.OKU-Cah0.js";import{n}from"./foodcard.tPpLJhUd.js";var r=t(`#foods`);if(r){let i=JSON.parse(r.textContent);t(`.grid`)?.addEventListener(`click`,t=>{let r=t.target.closest(`.plate`),a=r&&i.find(e=>e.id===r.dataset.id);a&&n(a,e)})}

@@ -1,0 +1,1 @@
+import{t as e}from"./sheet.BxyUErRH.js";var t=e=>e.match(/（([^（）]{2,})）$/)?.[1]??e,n=(t,n)=>e({img:t.photo?n+t.photo:void 0,title:t.name,bg:`#C9D6CF`,fg:`#171510`,link:t.url||void 0,rows:[[`名录`,[t.level,t.num.normalize(`NFKC`),t.batch,t.year?`${t.year} 年`:``].filter(Boolean).join(`，`)],[`申报地区`,t.region],[`水土`,t.terroir??``],[`来历`,t.history??``],[`做法`,t.craft??``]]});export{n,t};
