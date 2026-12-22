@@ -1,0 +1,1 @@
+.g-inh-grid[data-astro-cid-klerrolm]{grid-template-columns:minmax(0,1fr);gap:1.5rem;display:grid}@media (width>=768px){.g-inh-grid[data-astro-cid-klerrolm]{grid-template-columns:repeat(3,minmax(0,1fr))}}.g-inh-card[data-astro-cid-klerrolm]{background-color:var(--paper-surface);flex-direction:column;gap:.875rem;padding:1.75rem;display:flex}

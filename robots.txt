@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
 Sitemap: https://longflame.cn/sitemap.xml
