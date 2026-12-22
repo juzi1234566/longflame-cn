@@ -1,0 +1,1 @@
+import{l as e,t}from"./core.BBfsnXIF.js";import{n}from"./foodcard.CGY4V-4O.js";var r=t(`#foods`);if(r){let i=JSON.parse(r.textContent);t(`.grid`)?.addEventListener(`click`,t=>{let r=t.target.closest(`.plate`),a=r&&i.find(e=>e.id===r.dataset.id);a&&n(a,e)})}
